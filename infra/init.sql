@@ -1,0 +1,3 @@
+-- Enable extensions used across the app.
+CREATE EXTENSION IF NOT EXISTS vector;
+CREATE EXTENSION IF NOT EXISTS pg_trgm;

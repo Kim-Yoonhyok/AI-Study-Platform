@@ -1,0 +1,77 @@
+[project]
+name = "study-platform"
+version = "0.1.0"
+description = "AI study platform: ingest school materials, answer with citations."
+requires-python = ">=3.11"
+readme = "README.md"
+
+dependencies = [
+    # API
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.8",
+    "pydantic-settings>=2.4",
+    # DB
+    "sqlalchemy>=2.0",
+    "psycopg[binary]>=3.2",
+    "alembic>=1.13",
+    "pgvector>=0.3",
+    # Worker
+    "celery[redis]>=5.4",
+    "redis>=5.0",
+    # Storage
+    "boto3>=1.35",
+    # Ingestion
+    "pypdf>=5.0",
+    "pdfplumber>=0.11",
+    "youtube-transcript-api>=0.6.2",
+    "yt-dlp>=2024.10.7",
+    "faster-whisper>=1.0.3",
+    # LLM / embeddings
+    "anthropic>=0.39",
+    "voyageai>=0.3",
+    "httpx>=0.27",
+    # MCP
+    "fastmcp>=2.0",
+    # Utils
+    "tenacity>=9.0",
+    "structlog>=24.4",
+    "rich>=13.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-asyncio>=0.24",
+    "ruff>=0.6",
+    "mypy>=1.11",
+    "httpx>=0.27",
+]
+marker = [
+    # Heavy OSS PDF extractor; pulls torch. Install only on workers that need it.
+    "marker-pdf>=0.3",
+]
+
+[project.scripts]
+study-api = "study_platform.api.main:run"
+study-worker = "study_platform.worker.celery_app:run"
+study-mcp = "study_platform.mcp.server:run"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/study_platform"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
